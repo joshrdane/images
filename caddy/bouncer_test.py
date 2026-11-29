@@ -49,6 +49,13 @@ class FakeApi(BaseHTTPRequestHandler):
         pass
 
 
+def annotate(level, message):
+    """Shows the line on the workflow run's page, readable without its log."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        text = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::{level} title=bouncer test::{text}", flush=True)
+
+
 def get(visitor, path="/"):
     request = urllib.request.Request("http://127.0.0.1:8080" + path,
                                      headers={"X-Forwarded-For": visitor})
@@ -79,6 +86,8 @@ def main(image):
     def check(label, passed):
         results.append(passed)
         print(("PASS " if passed else "FAIL ") + label, flush=True)
+        if not passed:
+            annotate("error", "FAIL " + label)
 
     def start(api_url):
         subprocess.run(["docker", "rm", "-f", "bouncer-test"], capture_output=True)
@@ -117,12 +126,16 @@ def main(image):
         check("keeps serving after the API goes away", get(OTHER) == 200)
         status = get(BANNED)
         print(f"INFO banned visitor after the API went away: HTTP {status}")
+        annotate("notice", f"banned visitor after the API went away: HTTP {status}")
         check("still answers that visitor either way", status in (200, 403))
     finally:
         output = subprocess.run(["docker", "logs", "bouncer-test"], capture_output=True, text=True)
         if not results or not all(results):
             print(output.stderr[-4000:])
+            # Test settings only: there is nothing secret in this output.
+            annotate("error", "Caddy said:\n" + output.stderr[-3000:])
         subprocess.run(["docker", "rm", "-f", "bouncer-test"], capture_output=True)
+    annotate("notice", f"{sum(results)} of {len(results)} checks passed")
     return 0 if results and all(results) else 1
 
 
