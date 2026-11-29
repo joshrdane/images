@@ -81,6 +81,8 @@ def main(image):
     here = pathlib.Path(__file__).resolve().parent
     logs = tempfile.mkdtemp()
     os.chmod(logs, 0o777)
+    template = (here / "bouncer-test.Caddyfile").read_text()
+    assert template.count("api_url LAPI_URL") == 1
     results = []
 
     def check(label, passed):
@@ -91,10 +93,14 @@ def main(image):
 
     def start(api_url):
         subprocess.run(["docker", "rm", "-f", "bouncer-test"], capture_output=True)
+        config = pathlib.Path(tempfile.mkdtemp()) / "Caddyfile"
+        config.write_text(template.replace("api_url LAPI_URL", f"api_url {api_url}"))
+        config.parent.chmod(0o755)
+        config.chmod(0o644)
         subprocess.run(
             ["docker", "run", "-d", "--name", "bouncer-test", "--network", "host",
-             "-e", f"LAPI_URL={api_url}", "-e", f"CROWDSEC_BOUNCER_KEY={KEY}",
-             "-v", f"{here}/bouncer-test.Caddyfile:/etc/caddy/Caddyfile:ro",
+             "-e", f"CROWDSEC_BOUNCER_KEY={KEY}",
+             "-v", f"{config}:/etc/caddy/Caddyfile:ro",
              "-v", f"{logs}:/logs", image],
             check=True, capture_output=True)
 
