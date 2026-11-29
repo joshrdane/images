@@ -1,11 +1,34 @@
-# Used by the image build to check that the Cloudflare DNS options parse.
+# Used by the image build to check that the module options parse.
 {
     acme_dns cloudflare {env.CF_API_TOKEN}
+    crowdsec {
+        api_url http://192.0.2.1:8080
+        api_key {env.CROWDSEC_BOUNCER_KEY}
+        ticker_interval 15s
+    }
 }
 
 example.com {
     tls {
         resolvers 1.1.1.1
     }
-    respond "ok"
+    log {
+        output file /tmp/access.log {
+            roll_size 10MiB
+            roll_keep 3
+        }
+        format filter {
+            wrap json
+            fields {
+                request>uri query {
+                    replace api_key REDACTED
+                    replace ApiKey REDACTED
+                }
+            }
+        }
+    }
+    route {
+        crowdsec
+        respond "ok"
+    }
 }

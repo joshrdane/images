@@ -1,0 +1,34 @@
+# Plain HTTP setup for caddy/bouncer_test.py.
+{
+    admin off
+    auto_https off
+    # The test sends the visitor's address in X-Forwarded-For.
+    servers {
+        trusted_proxies static 0.0.0.0/0 ::/0
+    }
+    crowdsec {
+        # Filled in by the test: the module doesn't take a placeholder here.
+        api_url LAPI_URL
+        api_key {env.CROWDSEC_BOUNCER_KEY}
+        ticker_interval 1s
+    }
+}
+
+:8080 {
+    log {
+        output file /logs/access.log
+        format filter {
+            wrap json
+            fields {
+                request>uri query {
+                    replace api_key REDACTED
+                    replace ApiKey REDACTED
+                }
+            }
+        }
+    }
+    route {
+        crowdsec
+        respond "ok"
+    }
+}
