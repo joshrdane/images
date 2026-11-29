@@ -1,0 +1,8 @@
+# Official Nextcloud (FPM, Alpine) plus ffmpeg, for video previews and video
+# conversion on the CPU. Built and published by .github/workflows/nextcloud.yaml.
+# Public software only: configuration, data and credentials are supplied at run
+# time.
+FROM docker.io/library/nextcloud:34.0.3-fpm-alpine@sha256:a953332f3e98441f268b5b85d298d285f66ea6054fa3988e22a127f291de26f5
+# From the base image's Alpine release, at whatever version it has on the day of
+# the build. The published digest is what fixes it.
+RUN apk add --no-cache ffmpeg

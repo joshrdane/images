@@ -15,6 +15,12 @@
       "description": "Caddy's base images and module move together; also update TAG in the workflow.",
       "matchPackageNames": ["docker.io/library/caddy", "caddy-dns/cloudflare"],
       "groupName": "caddy image"
+    },
+    {
+      "description": "Nextcloud upgrades migrate the database and can't be rolled back; also update TAG in the workflow.",
+      "matchPackageNames": ["docker.io/library/nextcloud"],
+      "matchFileNames": ["nextcloud/Containerfile"],
+      "dependencyDashboardApproval": true
     }
   ]
 }
