@@ -1,0 +1,20 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "docker:pinDigests", ":semanticCommits"],
+  "automerge": false,
+  "customManagers": [
+    {
+      "description": "Versions passed as build arguments in image files.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Containerfile$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nARG \\w+=(?<currentValue>\\S+)"]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Caddy's base images and module move together; also update TAG in the workflow.",
+      "matchPackageNames": ["docker.io/library/caddy", "caddy-dns/cloudflare"],
+      "groupName": "caddy image"
+    }
+  ]
+}

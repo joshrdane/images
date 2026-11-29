@@ -1,0 +1,11 @@
+# Used by the image build to check that the Cloudflare DNS options parse.
+{
+    acme_dns cloudflare {env.CF_API_TOKEN}
+}
+
+example.com {
+    tls {
+        resolvers 1.1.1.1
+    }
+    respond "ok"
+}
