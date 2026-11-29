@@ -1,13 +1,18 @@
-# Caddy plus the Cloudflare DNS module, for DNS-01 certificates. Built and
-# published by .github/workflows/caddy.yaml. Public software only: tokens and
+# Caddy plus two modules: Cloudflare DNS (for DNS-01 certificates) and the
+# CrowdSec bouncer (blocks addresses that a CrowdSec engine has banned). Built
+# and published by .github/workflows/caddy.yaml. Public software only: keys and
 # configuration are supplied at run time.
 FROM docker.io/library/caddy:2.11.9-builder-alpine@sha256:86e132d1d6db8850352b2dbc15f82a4cb25363ac305ee41e11405873e5931f37 AS build
 # renovate: datasource=github-tags depName=caddy-dns/cloudflare
 ARG CLOUDFLARE_MODULE_VERSION=v0.2.4
+# renovate: datasource=github-tags depName=hslatman/caddy-crowdsec-bouncer
+ARG CROWDSEC_MODULE_VERSION=v0.15.1
 # xcaddy builds the Caddy release named by the builder image's CADDY_VERSION.
-RUN xcaddy build --with github.com/caddy-dns/cloudflare@${CLOUDFLARE_MODULE_VERSION}
+RUN xcaddy build \
+    --with github.com/caddy-dns/cloudflare@${CLOUDFLARE_MODULE_VERSION} \
+    --with github.com/hslatman/caddy-crowdsec-bouncer/http@${CROWDSEC_MODULE_VERSION}
 
 FROM docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 COPY --from=build /usr/bin/caddy /usr/bin/caddy
 LABEL org.opencontainers.image.source="https://github.com/joshrdane/images" \
-      org.opencontainers.image.description="Caddy with the Cloudflare DNS module"
+      org.opencontainers.image.description="Caddy with the Cloudflare DNS and CrowdSec bouncer modules"

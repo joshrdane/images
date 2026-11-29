@@ -1,9 +1,10 @@
 # Build caddy/, check it, and publish it to ghcr.io only if the checks pass.
-# Only pushes to main and manual runs publish; pull requests don't run this.
+# Only main publishes. Branches named build-test/* build and check without
+# publishing; pull requests don't run this.
 name: caddy image
 on:
   push:
-    branches: [main]
+    branches: [main, 'build-test/**']
     paths: [caddy/**, .github/workflows/caddy.yaml]
   workflow_dispatch:
 
@@ -14,7 +15,7 @@ permissions:
 env:
   IMAGE: ghcr.io/joshrdane/caddy
   # Keep in step with the base image: it names the published tag.
-  TAG: 2.11.9-cloudflare0.2.4
+  TAG: 2.11.9-cloudflare0.2.4-crowdsec0.15.1
 
 jobs:
   build:
@@ -33,20 +34,27 @@ jobs:
           load: true
           provenance: false
           tags: ${{ env.IMAGE }}:${{ env.TAG }}
-      - name: Check the module, the version and the DNS options
+      - name: Check the modules, the version and the options
         run: |
-          docker run --rm "$IMAGE:$TAG" caddy list-modules | grep -x dns.providers.cloudflare
+          docker run --rm "$IMAGE:$TAG" caddy list-modules | tee modules.txt
+          grep -x dns.providers.cloudflare modules.txt
+          grep -x http.handlers.crowdsec modules.txt
           docker run --rm "$IMAGE:$TAG" caddy version | tee version.txt
           grep -q "^v${TAG%%-*} " version.txt
           docker run --rm -e CF_API_TOKEN=0123456789012345678901234567890123456789 \
+            -e CROWDSEC_BOUNCER_KEY=not-a-real-key \
             -v "$PWD/caddy/test.Caddyfile:/etc/caddy/Caddyfile:ro" \
             "$IMAGE:$TAG" caddy validate --config /etc/caddy/Caddyfile
+      - name: Check the bouncer's behaviour against a stand-in API
+        run: python3 caddy/bouncer_test.py "$IMAGE:$TAG"
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.ref == 'refs/heads/main'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish
+        if: github.ref == 'refs/heads/main'
         run: |
           docker push "$IMAGE:$TAG"
           docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$TAG" | tee -a "$GITHUB_STEP_SUMMARY"

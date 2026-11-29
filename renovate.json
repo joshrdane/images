@@ -13,7 +13,7 @@
   "packageRules": [
     {
       "description": "Caddy's base images and module move together; also update TAG in the workflow.",
-      "matchPackageNames": ["docker.io/library/caddy", "caddy-dns/cloudflare"],
+      "matchPackageNames": ["docker.io/library/caddy", "caddy-dns/cloudflare", "hslatman/caddy-crowdsec-bouncer"],
       "groupName": "caddy image"
     },
     {
