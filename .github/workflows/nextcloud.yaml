@@ -14,7 +14,7 @@ permissions:
 env:
   IMAGE: ghcr.io/joshrdane/nextcloud
   # Keep in step with the base image: it names the published tag.
-  TAG: 34.0.3-ffmpeg
+  TAG: 34.0.7-ffmpeg
 
 jobs:
   build:

@@ -2,7 +2,7 @@
 # conversion on the CPU. Built and published by .github/workflows/nextcloud.yaml.
 # Public software only: configuration, data and credentials are supplied at run
 # time.
-FROM docker.io/library/nextcloud:34.0.3-fpm-alpine@sha256:a953332f3e98441f268b5b85d298d285f66ea6054fa3988e22a127f291de26f5
+FROM docker.io/library/nextcloud:34.0.7-fpm-alpine@sha256:166993a24d8d90a892b3989d86c855d4a1daa81fa79c5d7f8e3330e90917218c
 # From the base image's Alpine release, at whatever version it has on the day of
 # the build. The published digest is what fixes it.
 RUN apk add --no-cache ffmpeg
