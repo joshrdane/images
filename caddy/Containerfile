@@ -2,11 +2,11 @@
 # CrowdSec bouncer (blocks addresses that a CrowdSec engine has banned). Built
 # and published by .github/workflows/caddy.yaml. Public software only: keys and
 # configuration are supplied at run time.
-FROM docker.io/library/caddy:2.11.9-builder-alpine@sha256:86e132d1d6db8850352b2dbc15f82a4cb25363ac305ee41e11405873e5931f37 AS build
+FROM docker.io/library/caddy:2.11.9-builder-alpine@sha256:9b3b78b3c3217d80a9c3b1ed0bef225f88a08b13b6ab49d2acb9c25236ce2d8b AS build
 # renovate: datasource=github-tags depName=caddy-dns/cloudflare
 ARG CLOUDFLARE_MODULE_VERSION=v0.2.4
 # renovate: datasource=github-tags depName=hslatman/caddy-crowdsec-bouncer
-ARG CROWDSEC_MODULE_VERSION=v0.15.1
+ARG CROWDSEC_MODULE_VERSION=v0.15.2
 # xcaddy builds the Caddy release named by the builder image's CADDY_VERSION.
 RUN xcaddy build \
     --with github.com/caddy-dns/cloudflare@${CLOUDFLARE_MODULE_VERSION} \
